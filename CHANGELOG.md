@@ -4,6 +4,7 @@
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
+- `CJK:'CJK` 會變成 `CJK: 'CJK`（`CJK:'A`、`CJK:'N` 也一樣），`CJK:',` 這種引號在收字串的情況維持不變 ([#370](https://github.com/vinta/pangu.js/issues/370))
 - `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361))
   - `CJK:"CJK"` 會變成 `CJK: "CJK"`，網頁上的兩個 `"` 必須在同一個文字節點內
   - `CJK:{CJK}`、`CJK:「CJK」` 不會加空格

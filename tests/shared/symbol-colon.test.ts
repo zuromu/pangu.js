@@ -55,6 +55,22 @@ describe('Symbol :', () => {
                      .toBe('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」');
   });
 
+  it('handle : symbol as label before a single quote', () => {
+    // A single quote gets the space only when CJK, a letter or a digit follows, so a quote that closes a string stays tight
+    // prettier-ignore
+    expect(pangu.spaceText("内容写她爸时:'他未出生便已经消失'，意思应该是表达在这个女的未出生时"))
+                     .toBe("内容写她爸时: '他未出生便已经消失'，意思应该是表达在这个女的未出生时");
+
+    expect(pangu.spaceText("前面:'a")).toBe("前面: 'a");
+    expect(pangu.spaceText("前面:'A")).toBe("前面: 'A");
+    expect(pangu.spaceText("前面:'12")).toBe("前面: '12");
+
+    // DO NOT change when the quote closes a string or no CJK, letter or digit follows
+    expect(pangu.spaceText("前面:',")).toBe("前面:',");
+    expect(pangu.spaceText("前面:'")).toBe("前面:'");
+    expect(pangu.spaceText("前面:' ")).toBe("前面:' ");
+  });
+
   it('keep : tight before a format field or a closing quote', () => {
     // Synthetic boundary cases for a nested Python format field and a quote after an empty string
     expect(pangu.spaceText('{用户:{宽度}}')).toBe('{用户:{宽度}}');
