@@ -4,6 +4,7 @@
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
+- 引號緊接在括號後時（例如 `print('CJK')`、`a['CJK']`），不會再於引號內加空格，程式碼字串維持原樣 ([#362](https://github.com/vinta/pangu.js/issues/362))
 - `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361))
   - `CJK:"CJK"` 會變成 `CJK: "CJK"`，`spacePage()` 需要兩個 `"` 在同一個文字節點內
   - `CJK:{CJK}`、`CJK:「CJK」` 不會加空格

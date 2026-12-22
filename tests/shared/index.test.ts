@@ -30,6 +30,24 @@ describe('Pangu', () => {
                        .toBe('遇到了一個問題，決定用 thread 來解決，嗯，在現有我兩個問了題');
     });
 
+    it('keep code lines with CJK strings intact', () => {
+      // prettier-ignore
+      expect(pangu.spaceText("print('学号:', student['stuid'])"))
+                       .toBe("print('学号:', student['stuid'])");
+
+      // prettier-ignore
+      expect(pangu.spaceText("choice = input('是否编辑联系人信息?(yes|no)')"))
+                       .toBe("choice = input('是否编辑联系人信息?(yes|no)')");
+
+      // prettier-ignore
+      expect(pangu.spaceText("data['key'] = value"))
+                       .toBe("data['key'] = value");
+
+      // prettier-ignore
+      expect(pangu.spaceText('return "姓名:" + this.name + " 年龄:" + this.age;'))
+                       .toBe('return "姓名:" + this.name + " 年龄:" + this.age;');
+    });
+
     it('decide plus, hyphen, and pipe spacing independently on each line', () => {
       // https://www.v2ex.com/t/60849
       expect(pangu.spaceText('1, 双语版，简体中文+英文版\n2, 双系统, Mac+Windows')).toBe('1, 双语版，简体中文 + 英文版\n2, 双系统, Mac+Windows');
