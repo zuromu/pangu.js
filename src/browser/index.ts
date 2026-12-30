@@ -1,4 +1,4 @@
-import { NAME_SUFFIX_AT_END, Pangu } from '../shared/index.js';
+import { ANY_CJK, NAME_SUFFIX_AT_END, Pangu } from '../shared/index.js';
 import { decideBoundarySpacing, decideTextNodeSpacing, respaceCurrentTail } from './dom/boundary-spacing.js';
 import { DomWalker } from './dom/dom-walker.js';
 import { VisibilityDetector } from './dom/visibility-detector.js';
@@ -186,6 +186,24 @@ export class BrowserPangu extends Pangu {
           codeElementMarginBetween: () => this.hasCodeElementMarginBetween(currentNode, nextNode),
         });
 
+        // A colon-opener quote can be split across nodes (CJK:"<a>CJK). The opening quote must keep a space before it, not after it
+        let handledColonQuote = false;
+        if (currentContentNode instanceof Text && !this.holdsLateFix(currentContentNode) && !whitespaceBetween && !contentBetween && !spaceLikeBetween && !blockEdgeBetween) {
+          const result = this.handleColonQuoteAtBoundary(currentContentNode.data, nextFirst);
+          if (result.handled) {
+            if (result.text !== currentContentNode.data) {
+              currentContentNode.data = result.text;
+              this.lastWrittenData.set(currentContentNode, currentContentNode.data);
+            }
+            handledColonQuote = true;
+          }
+        }
+
+        if (handledColonQuote) {
+          nextContentNode = currentContentNode;
+          continue;
+        }
+
         // A junction space can come with a second space that belongs inside the current text node's tail (CJK/ + CJK reads CJK / CJK): write the respaced tail back before placing the junction space
         // Full-node spacing already preserved listed suffixes; a truncated tail can split them again
         if (boundarySpacingDecision !== 'none' && currentContentNode instanceof Text && !this.holdsLateFix(currentContentNode) && !NAME_SUFFIX_AT_END.test(currentContentNode.data)) {
@@ -310,6 +328,38 @@ export class BrowserPangu extends Pangu {
     }
   }
 
+  private handleColonQuoteAtBoundary(text: string, nextFirst: string) {
+    if (!ANY_CJK.test(nextFirst) || text.length < 3) {
+      return { text, handled: false };
+    }
+
+    const quote = text[text.length - 1];
+    if (quote !== '"' && quote !== "'") {
+      return { text, handled: false };
+    }
+
+    if (text[text.length - 2] !== ':') {
+      return { text, handled: false };
+    }
+
+    const beforeColon = text[text.length - 3];
+    if (beforeColon === undefined || !ANY_CJK.test(beforeColon)) {
+      return { text, handled: false };
+    }
+
+    let count = 0;
+    for (const ch of text) {
+      if (ch === quote) {
+        count++;
+      }
+    }
+
+    if (count % 2 === 0) {
+      return { text, handled: true };
+    }
+
+    return { text: `${text.slice(0, -1)} ${quote}`, handled: true };
+  }
   private findPreviousElementLastChar(textNode: Node) {
     const previousNode = textNode.previousSibling;
     if (previousNode?.nodeType === Node.ELEMENT_NODE && previousNode.textContent) {

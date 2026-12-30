@@ -1129,8 +1129,7 @@ test.describe('BrowserPangu', () => {
       // https://github.com/vinta/pangu.js/issues/353
       // hè tí
       // 赫蹏是专为中文网页内容设计的排版样式增强。
-      const html =
-        '<ruby>赫<rp>(</rp><rt>hè</rt><rp>)</rp></ruby><ruby>蹏<rp>(</rp><rt>tí</rt><rp>)</rp></ruby>是专为中文网页内容设计的排版样式增强。';
+      const html = '<ruby>赫<rp>(</rp><rt>hè</rt><rp>)</rp></ruby><ruby>蹏<rp>(</rp><rt>tí</rt><rp>)</rp></ruby>是专为中文网页内容设计的排版样式增强。';
       await page.setContent(`<p>${html}</p>`);
       await page.evaluate(() => {
         pangu.spaceNode(document.body);
@@ -1733,8 +1732,7 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('#label').innerHTML()).toBe('"<strong>姓名:</strong>"');
     });
 
-    // FIXME: The link hides the closing double quote from the text node, so the colon stays tight. See https://github.com/vinta/pangu.js/issues/383
-    test.fail('should add a space between a colon and a double quote when a link splits the quotation', async ({ page }) => {
+    test('should add a space between a colon and a double quote when a link splits the quotation', async ({ page }) => {
       await page.setContent('<p id="quotation">請更正:"<a>淞滬會戰</a>"於1932年8月13日爆發</p>');
 
       await page.evaluate(() => pangu.spacePage());
@@ -1742,14 +1740,23 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('#quotation').innerHTML()).toBe('請更正: "<a>淞滬會戰</a>" 於 1932 年 8 月 13 日爆發');
     });
 
-    // FIXME: A single quote before a link gets a space after it, because the boundary guard for a quote next to CJK does not cover single quotes. Covering them alone would leave the colon tight.
-    // See https://github.com/vinta/pangu.js/issues/383
-    test.fail('should not add a space inside a single-quoted link', async ({ page }) => {
+    test('should not add a space inside a single-quoted link', async ({ page }) => {
       await page.setContent(`<p id="quotation">内容写她爸时:'<a>他未出生便已经消失</a>'，意思应该是表达在这个女的未出生时</p>`);
 
       await page.evaluate(() => pangu.spacePage());
 
       expect(await page.locator('#quotation').innerHTML()).toBe(`内容写她爸时: '<a>他未出生便已经消失</a>'，意思应该是表达在这个女的未出生时`);
+    });
+
+    test('should not add a space inside a single-quoted CJK label before another CJK text node', async ({ page }) => {
+      await page.setContent("<p id='label'>'CJK:'<b>CJK</b></p>");
+
+      await page.evaluate(() => {
+        pangu.spacePage();
+        pangu.spacePage();
+      });
+
+      expect(await page.locator('#label').innerHTML()).toBe("'CJK:'<b>CJK</b>");
     });
 
     // FIXME: The link hides the closing parenthesis from the text node, so the colon and parenthesis read as a frown. See ADR 0036
